@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor.Rendering;
 using UnityEngine;
 
@@ -17,12 +18,15 @@ public class SfxManager : MonoBehaviour{
 
         _instance = this; // Ernenne dich selber zum Singleton
         DontDestroyOnLoad(gameObject);
-        
-        GameObject dummySource = new GameObject();
-        dummySource.AddComponent<AudioSource>();
-        dummySource.name = "PooledAudioSource";
+
+        GameObject dummySource = new GameObject(); 
+        dummySource.AddComponent<AudioSource>(); // Ein "Original" zum Instanziieren.
         for (int i = 0; i < _sourcesPool.Capacity; i++){
-            _sourcesPool.Add(Instantiate(dummySource,transform).GetComponent<AudioSource>());
+            _sourcesPool.Add(Instantiate(dummySource).GetComponent<AudioSource>());
+            var newest = _sourcesPool.Last().gameObject;
+            DontDestroyOnLoad(newest);
+            newest.name = $"Pooled AudioSource [{i}]";
+            newest.transform.parent = transform;
         }
 
         var allClasses = Resources.LoadAll<SfxClass>("SfxClasses");
@@ -37,7 +41,6 @@ public class SfxManager : MonoBehaviour{
 
         if (_instance._classes.TryGetValue(key, out var sfxClass)){
             // Key ist das Äquivalent zum Index. Mit TryGetValue prüfen wir ob der key besetzt ist und gleichzeitig holen wir uns den Wert, wenn möglich.
-            Debug.Log($"SfxClass \"{key}\" wurde gefunden.");
             AudioClip clip = sfxClass.GetClip();
             float pitch = sfxClass.GetPitch();
 
