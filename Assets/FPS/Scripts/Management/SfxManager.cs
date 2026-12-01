@@ -13,4 +13,8 @@ public class SfxManager : MonoBehaviour{
         DontDestroyOnLoad(gameObject);
     }
 
+    public static void PlaySound(string key, Vector3 at){
+        // todo
+    }
+    
 }
